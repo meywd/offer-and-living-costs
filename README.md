@@ -23,3 +23,7 @@ Together they answer one question: **can I live on this job offer?**
 - Every rate shows its source and date.
 - Anything that could not be checked says "not checked" or "not estimated".
 - Results are estimates, not tax, legal or immigration advice.
+
+## Licence
+
+[Apache License 2.0](LICENSE)
