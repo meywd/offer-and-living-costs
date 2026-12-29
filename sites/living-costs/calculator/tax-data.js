@@ -3,7 +3,7 @@
 //           "secondary" = reported by a payroll or tax publisher;
 //           "carried" = no figure for this year found, so the last known one is used.
 // Brackets are [starts at, rate], in dollars of taxable income per year. New York
-// adds a third value: the state's own printed tax at that point, which differs by
+// State and City add a third value: the state's own printed tax at that point, which differs by
 // a few dollars from adding up the steps.
 
 export const CHECKED_ON = '2026-12-29';
@@ -28,7 +28,7 @@ export const FEDERAL = {
     },
     childTaxCredit: 2200,
     socialSecurityCap: 184500,
-    limits: { retirement: 24500, hsaSelf: 4400, hsaFamily: 8750, healthFsa: 3400, dependentCareFsa: 7500, transitMonthly: 340 },
+    limits: { retirement: 24500, catchUp50: 8000, catchUp60: 11250, hsaCatchUp55: 1000, hsaSelf: 4400, hsaFamily: 8750, healthFsa: 3400, dependentCareFsa: 7500, transitMonthly: 340 },
   },
   2027: {
     source: IRS_2027,
@@ -41,7 +41,7 @@ export const FEDERAL = {
     },
     childTaxCredit: 2300,
     socialSecurityCap: 192300,
-    limits: { retirement: 25500, hsaSelf: 4500, hsaFamily: 9000, healthFsa: 3500, dependentCareFsa: 7500, transitMonthly: 350 },
+    limits: { retirement: 25500, catchUp50: 8500, catchUp60: 11750, hsaCatchUp55: 1000, hsaSelf: 4500, hsaFamily: 9000, healthFsa: 3500, dependentCareFsa: 7500, transitMonthly: 350 },
   },
 };
 
@@ -56,7 +56,7 @@ const NY_STARTS_SINGLE = [0, 8500, 11700, 13900, 80650, 96800, 107650, 157650, 2
 const NY_STARTS_JOINT = [0, 8500, 11700, 13900, 80650, 96800, 107650, 157650, 211550, 323200, 373200, 1077550];
 const table = (starts, rates, base) => starts.map((s, i) => [s, rates[i], base[i]]);
 
-const NYC_BRACKETS = [[0, 0.0205], [8000, 0.028], [8700, 0.0325], [15000, 0.0395], [25000, 0.0415], [60000, 0.0425]];
+const NYC_BRACKETS = [[0, 0.0205, 0], [8000, 0.028, 164], [8700, 0.0325, 184], [15000, 0.0395, 388], [25000, 0.0415, 783], [60000, 0.0425, 2236]];
 const nyc = (source) => ({
   label: 'New York City resident tax',
   source,
@@ -107,12 +107,12 @@ export const PLACES = {
     name: 'Raleigh, NC', county: 'Wake County', state: 'NC',
     2026: {
       payroll: [], flat: [],
-      incomeTax: [{ label: 'North Carolina income tax', allowance: NC_ALLOWANCE, brackets: flat(0.0409),
+      incomeTax: [{ label: 'North Carolina income tax', allowance: NC_ALLOWANCE, wholeDollarChecks: true, brackets: flat(0.0409),
         source: src('USDA National Finance Center bulletin', 'https://help.nfc.usda.gov/bulletins/2026/1767633224.htm') }],
     },
     2027: {
       payroll: [], flat: [],
-      incomeTax: [{ label: 'North Carolina income tax', allowance: NC_ALLOWANCE, brackets: flat(0.0359),
+      incomeTax: [{ label: 'North Carolina income tax', allowance: NC_ALLOWANCE, wholeDollarChecks: true, brackets: flat(0.0359),
         source: src('NCDOR NC-30 (2027)', 'https://www.ncdor.gov/income-tax-withholding-tables-and-instructions-employers/open') }],
     },
   },
@@ -158,7 +158,7 @@ export const PLACES = {
       payroll: [{ label: 'NY Paid Family Leave', rate: 0.00432, yearlyMax: 411.91,
         source: src('EY 2026 paid leave rates', 'https://taxnews.ey.com/news/2026-0131-2026-state-disability-paid-family-and-medical-leave-and-long-term-care-insurance-wage-base-and-rates', 'secondary') }],
       flat: [{ label: 'NY disability insurance', weekly: 0.60, payRate: 0.005,
-        source: src('NY Workers\' Compensation Board', 'https://www.wcb.ny.gov/', 'carried') }],
+        source: src('NY Workers\' Compensation Board', 'https://www.wcb.ny.gov/content/main/DisabilityBenefits/employee-disability-benefits.jsp', 'carried', 'Employers may charge this or pay it themselves; no change was found for 2027.') }],
     },
     2027: {
       incomeTax: [
@@ -176,7 +176,7 @@ export const PLACES = {
       payroll: [{ label: 'NY Paid Family Leave', rate: 0.00452, yearlyMax: 451.81,
         source: src('NY Workers\' Compensation Board', 'https://www.wcb.ny.gov/content/main/PressRe/paid-family-leave-2027.jsp') }],
       flat: [{ label: 'NY disability insurance', weekly: 0.60, payRate: 0.005,
-        source: src('NY Workers\' Compensation Board', 'https://www.wcb.ny.gov/', 'carried') }],
+        source: src('NY Workers\' Compensation Board', 'https://www.wcb.ny.gov/content/main/DisabilityBenefits/employee-disability-benefits.jsp', 'carried', 'Employers may charge this or pay it themselves; no change was found for 2027.') }],
     },
   },
 };

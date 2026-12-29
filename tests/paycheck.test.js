@@ -63,9 +63,10 @@ test('legal limits are applied and explained', () => {
 
 test('North Carolina withholding: single deduction for married, larger for head of household', () => {
   const nc = (filing) => line(calculatePaycheck({ place: 'raleigh', base: 95000, filing }), 'North Carolina income tax');
-  near(nc('single'), (95000 - 12750) * 0.0359);
+  near(nc('single'), 114 * 26); // the state rounds each check to whole dollars
   near(nc('joint'), nc('single'));
-  near(nc('head'), (95000 - 19125) * 0.0359);
+  near(nc('head'), 105 * 26);
+  near(line(calculatePaycheck({ place: 'raleigh', base: 95000, year: 2026 }), 'North Carolina income tax'), 129 * 26);
 });
 
 test('Colorado 2027 brackets match the base amounts printed on DR 1098', () => {
@@ -106,7 +107,7 @@ test('New York printed bases agree with the steps they summarise', () => {
 
 test('New York City brackets and leave caps', () => {
   const r = calculatePaycheck({ place: 'newyork', base: 65000 });
-  near(line(r, 'New York City resident tax'), 2236, 1);
+  assert.equal(line(r, 'New York City resident tax'), 2236);
   assert.equal(line(calculatePaycheck({ place: 'newyork', base: 200000 }), 'NY Paid Family Leave'), 451.81);
   near(line(r, 'NY disability insurance'), 31.2);
 });
@@ -131,6 +132,22 @@ test('child tax credit applies, phases out and never goes below zero', () => {
   assert.equal(kids({ base: 410000 }), 4100);
   const low = calculatePaycheck({ ...austin, base: 36000, filing: 'joint', children: 2 });
   assert.equal(line(low, 'Federal income tax'), 0);
+});
+
+test('older workers can put more into a 401(k) and HSA', () => {
+  const saved = (age, key = 'retirement') => calculatePaycheck({ ...austin, base: 100000, age, deductions: { [key]: 60000 / (key === 'hsa' ? 6 : 1) } })
+    .deductions.find((d) => d.key === key).annual;
+  assert.deepEqual([49, 50, 59, 60, 63, 64].map((a) => saved(a)), [25500, 34000, 34000, 37250, 37250, 34000]);
+  assert.deepEqual([54, 55].map((a) => saved(a, 'hsa')), [4500, 5500]);
+  const r = calculatePaycheck({ ...austin, base: 100000, age: 52, deductions: { retirement: 30000 } });
+  near(line(r, 'Federal income tax'), 6289.5);
+  near(r.annual.takeHome, 56060.5);
+  assert.ok(calculatePaycheck({ ...austin, deductions: { retirement: 30000 } }).notes.some((n) => n.includes('Enter an age')));
+});
+
+test('weekly and monthly caps count a bonus once', () => {
+  near(line(calculatePaycheck({ place: 'denver', year: 2026, base: 4800, bonus: 2400, frequency: 'monthly' }), 'Denver occupational tax'), 5.75);
+  near(line(calculatePaycheck({ place: 'newyork', base: 5200, bonus: 5200, frequency: 'weekly' }), 'NY disability insurance'), 26.1);
 });
 
 test('a bonus changes the year but not the regular paycheck', () => {

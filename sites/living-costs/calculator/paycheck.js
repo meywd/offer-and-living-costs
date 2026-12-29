@@ -59,6 +59,7 @@ function readInput(raw = {}) {
     base: money(raw.base, 'base'),
     bonus: money(raw.bonus, 'bonus'),
     children: money(raw.children, 'children', 20),
+    age: raw.age === undefined || raw.age === null || raw.age === '' ? null : money(raw.age, 'age', 120),
     familyHsa: Boolean(raw.familyHsa),
     temporaryVisa: Boolean(raw.temporaryVisa),
     nonresident: Boolean(raw.nonresident),
@@ -85,9 +86,15 @@ function applyLimits(input, notes) {
       d[key] = limit;
     }
   };
-  cap('retirement', limits.retirement);
-  cap('rothRetirement', limits.retirement - d.retirement); // the two share one limit
-  cap('hsa', input.familyHsa ? limits.hsaFamily : limits.hsaSelf);
+  // Extra "catch-up" amounts for older workers. Age counts at the end of the year.
+  const age = input.age ?? 0;
+  const catchUp = age >= 60 && age <= 63 ? limits.catchUp60 : age >= 50 ? limits.catchUp50 : 0;
+  const retirement = limits.retirement + catchUp;
+  if (input.age === null && d.retirement + d.rothRetirement > retirement) notes.push('People aged 50 or over can put more into a 401(k). Enter an age to use the higher limit.');
+  if (catchUp && d.retirement > limits.retirement) notes.push('If you earned more than about $150,000 from this employer last year, the extra catch-up amount must go into a Roth 401(k), which does not lower tax now.');
+  cap('retirement', retirement);
+  cap('rothRetirement', retirement - d.retirement); // the two share one limit
+  cap('hsa', (input.familyHsa ? limits.hsaFamily : limits.hsaSelf) + (age >= 55 ? limits.hsaCatchUp55 : 0));
   cap('healthFsa', limits.healthFsa);
   cap('dependentCareFsa', input.filing === 'separate' ? limits.dependentCareFsa / 2 : limits.dependentCareFsa);
   cap('transit', limits.transitMonthly * 12);
@@ -95,7 +102,9 @@ function applyLimits(input, notes) {
   return d;
 }
 
-function yearTotals(gross, input, deductions) {
+function yearTotals(bonus, input, deductions) {
+  const gross = input.base + bonus;
+  const periods = PAY_PERIODS[input.frequency];
   const fed = FEDERAL[input.year];
   const local = PLACES[input.place][input.year];
   const total = (test) => sum(Object.entries(deductions).filter(([k]) => test(DEDUCTIONS[k])).map(([, v]) => v));
@@ -118,7 +127,8 @@ function yearTotals(gross, input, deductions) {
   for (const t of local.incomeTax) {
     const wages = Math.max(0, incomeWages - t.allowance[input.filing] - (t.perDependent ?? 0) * input.children);
     const table = input.filing === 'joint' ? t.brackets.joint : t.brackets.single;
-    lines.push({ key: t.label, label: t.label, amount: taxOn(wages, table), source: t.source });
+    const tax = taxOn(wages, table);
+    lines.push({ key: t.label, label: t.label, amount: t.wholeDollarChecks ? Math.round(tax / periods) * periods : tax, source: t.source });
   }
   for (const p of local.payroll) {
     if (p.exemptOnTemporaryVisa && input.temporaryVisa) continue;
@@ -126,8 +136,11 @@ function yearTotals(gross, input, deductions) {
     lines.push({ key: p.label, label: p.label, amount, source: p.source });
   }
   for (const f of local.flat) {
-    const amount = f.weekly ? Math.min(f.weekly * 52, gross * f.payRate)
-      : gross / 12 >= f.minMonthlyPay ? f.monthly * 12 : 0;
+    // These caps apply week by week or month by month, so a bonus only counts once.
+    const weekly = (pay) => Math.min(f.weekly, pay * f.payRate);
+    const monthly = (pay) => (pay >= f.minMonthlyPay ? f.monthly : 0);
+    const amount = f.weekly ? weekly(input.base / 52) * 51 + weekly(input.base / 52 + bonus)
+      : monthly(input.base / 12) * 11 + monthly(input.base / 12 + bonus);
     lines.push({ key: f.label, label: f.label, amount, source: f.source });
   }
   const tax = sum(lines.map((l) => l.amount));
@@ -148,11 +161,11 @@ export function calculatePaycheck(raw) {
   const notes = [];
   const deductions = applyLimits(input, notes);
   const periods = PAY_PERIODS[input.frequency];
-  const regular = yearTotals(input.base, input, deductions);
+  const regular = yearTotals(0, input, deductions);
   if (regular.takeHome < 0) throw new RangeError('The deductions are more than the pay left after tax.');
-  const year = input.bonus ? yearTotals(input.base + input.bonus, input, deductions) : regular;
+  const year = input.bonus ? yearTotals(input.bonus, input, deductions) : regular;
 
-  if (input.bonus) notes.push('Employers often withhold a flat 22% federal tax from a bonus, so the bonus payment itself may differ. The yearly figure uses the normal brackets.');
+  if (input.bonus) notes.push('Employers often withhold flat rates from a bonus, such as 22% federal tax and, in New York State, 11.7%. So more or less may be taken from the bonus itself. The yearly figure spreads the bonus over the normal brackets.');
   if (input.children) notes.push('The child tax credit needs a child under 17 with a Social Security number valid for work.');
   if (input.filing === 'joint') notes.push('This assumes one income. A second job in the household usually means more tax is due.');
   const federalPay = regular.gross - deductions.health - deductions.hsa - deductions.healthFsa
