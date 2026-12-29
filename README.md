@@ -15,8 +15,8 @@ Together they answer one question: **can I live on this job offer?**
 ## Folders
 
 - `sites/`: the two websites, each published on its own origin
-- `sites/living-costs/calculator/`: paycheck calculator and its 2026 and 2027 tax figures
-- `data/`: rents, each with its source and date
+- `sites/living-costs/calculator/`: paycheck and budget calculators, with 2026 and 2027
+  taxes and 2027 rents, each with its source
 - `tests/`: automated tests
 
 ## Principles
@@ -29,6 +29,12 @@ Together they answer one question: **can I live on this job offer?**
 ## Tests
 
 Node 22 or later, nothing to install: `npm test`
+
+## Data credits
+
+Rents are HUD Fair Market Rents, copied from
+[StartBusinessByState.com](https://startbusinessbystate.com/fair-market-rent-2027-by-state/)
+(CC BY 4.0). `rents.js` says how they were checked. Tax sources are listed in `tax-data.js`.
 
 ## Licence
 

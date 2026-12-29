@@ -178,6 +178,7 @@ export function calculatePaycheck(raw) {
     year: input.year,
     place: { id: input.place, name: PLACES[input.place].name, county: PLACES[input.place].county },
     frequency: input.frequency,
+    childrenEntered: input.children,
     paycheck: { ...view(regular, periods), lines: regular.lines.map((l) => line(l, periods)) },
     monthlyTakeHome: cents(regular.takeHome / 12),
     annual: {
