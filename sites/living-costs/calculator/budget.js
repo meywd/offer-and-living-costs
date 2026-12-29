@@ -1,14 +1,26 @@
-// Monthly budget. Costs the visitor has not entered stay "missing"; none are invented.
+// Monthly budget. Typical costs fill the gaps and are labelled as estimates. A cost with
+// no source stays "not entered"; none are invented.
 import { calculatePaycheck, MAX_PAY } from './paycheck.js';
 import { PLACES } from './tax-data.js';
 import { RENTS, RENT_NOTE, RENT_SOURCE } from './rents.js';
+import { LIVING_COSTS, LIVING_COST_NOTE, LIVING_COST_SOURCE } from './living-costs.js';
 
 export const COSTS = {
-  rent: 'Rent',
+  rent: 'Rent and basic utilities',
   food: 'Food',
-  transport: 'Transport',
   childcare: 'Childcare',
-  other: 'Other costs',
+  medical: 'Health insurance and medical',
+  transport: 'Transport',
+  phone: 'Phone and internet',
+  leisure: 'Leisure and learning',
+  household: 'Clothes and household items',
+  extra: 'Anything else (savings, debt, travel)',
+};
+/** Who is in the home. It decides the typical costs and whether childcare is needed. */
+export const HOUSEHOLDS = {
+  one: 'One adult',
+  twoOneWorking: 'Two adults, one working',
+  twoBothWorking: 'Two adults, both working',
 };
 const MAX_COST = 100_000;
 const cents = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
@@ -33,30 +45,82 @@ function readCosts(raw = {}) {
   return costs;
 }
 
+function readHousehold(raw) {
+  // Married filing jointly means two adults; assume this offer is the only pay unless told otherwise.
+  const household = raw.household ?? (raw.filing === 'joint' ? 'twoOneWorking' : 'one');
+  if (!Object.hasOwn(HOUSEHOLDS, household)) throw new RangeError(`household must be one of: ${Object.keys(HOUSEHOLDS).join(', ')}.`);
+  return household;
+}
+
+/** One bedroom for the adults, two with 1 or 2 children, three with 3 or 4, then four. */
+const usualBedrooms = (children) => Math.min(4, 1 + Math.ceil(children / 2));
+
+/** Typical monthly costs, without rent. `monthly` is null for more than 3 children: MIT has no figure. */
+export function livingCostEstimate(place, household = 'one', children = 0) {
+  if (!Object.hasOwn(LIVING_COSTS, place)) throw new RangeError(`place must be one of: ${Object.keys(LIVING_COSTS).join(', ')}.`);
+  readHousehold({ household });
+  if (!Number.isInteger(children) || children < 0) throw new RangeError('children must be a whole number, zero or more.');
+  const data = LIVING_COSTS[place];
+  let monthly = null;
+  if (children <= 3) {
+    monthly = { childcare: household === 'twoOneWorking' ? 0 : cents(data.childcare[children] / 12) };
+    for (const [key, byChildren] of Object.entries(household === 'one' ? data.one : data.two)) monthly[key] = cents(byChildren[children] / 12);
+  }
+  return { place, county: data.county, household, children, monthly, note: LIVING_COST_NOTE, source: { ...LIVING_COST_SOURCE, url: data.url } };
+}
+
 /**
- * What is left each month after the costs given.
- * Without a rent, the official estimate for `bedrooms` is used and labelled as such.
+ * What is left each month. Costs the visitor enters win; the rest are typical costs for
+ * the city and household, labelled as estimates.
  */
 export function monthlyBudget(raw) {
+  const household = readHousehold(raw);
   const pay = calculatePaycheck(raw);
   if (pay.status !== 'estimated') return pay;
+  const children = pay.childrenEntered;
   const entered = readCosts(raw.costs);
-  const estimate = rentEstimate(raw.place, raw.bedrooms);
+  const rentGuide = rentEstimate(raw.place, raw.bedrooms ?? usualBedrooms(children));
+  const typical = livingCostEstimate(raw.place, household, children);
   const lines = Object.entries(COSTS).map(([key, label]) => {
     if (key in entered) return { key, label, amount: cents(entered[key]), basis: 'entered' };
-    if (key === 'rent') return { key, label, amount: estimate.monthly, basis: 'official estimate' };
-    return { key, label, amount: null, basis: 'not entered' };
+    if (key === 'rent') return { key, label, amount: rentGuide.monthly, basis: 'official estimate' };
+    const amount = typical.monthly?.[key] ?? null;
+    return { key, label, amount, basis: amount === null ? 'not entered' : 'typical cost' };
   });
   const total = cents(lines.reduce((a, l) => a + (l.amount ?? 0), 0));
   const rent = lines[0].amount;
+  const notes = [];
+  if (lines.some((l) => l.basis === 'typical cost')) notes.push(LIVING_COST_NOTE);
+  if (!typical.monthly) notes.push('There are no typical costs for more than 3 children. Costs you have not entered are not included.');
+  if (Number(raw.deductions?.health) > 0 && !('medical' in entered)) {
+    notes.push('The typical medical cost already includes health insurance, and you also entered it as a paycheck deduction. Enter only your other medical costs here, or it is counted twice.');
+  }
+  if (household === 'twoBothWorking') notes.push('These costs are for the whole home, but only this offer is counted as income. Your partner\'s pay is not included.');
   return {
-    status: 'estimated', pay, lines, total,
+    status: 'estimated', pay, household, lines, total,
     takeHome: pay.monthlyTakeHome,
     left: cents(pay.monthlyTakeHome - total),
-    missing: lines.filter((l) => l.amount === null && !(l.key === 'childcare' && !pay.childrenEntered)).map((l) => l.label),
+    // "Anything else" is optional, so it is never reported as missing.
+    missing: lines.filter((l) => l.amount === null && l.key !== 'extra').map((l) => l.label),
     rentShareOfTakeHome: pay.monthlyTakeHome > 0 ? rent / pay.monthlyTakeHome : null,
-    rentEstimate: estimate,
+    rentEstimate: rentGuide,
+    livingCostEstimate: typical,
+    notes,
   };
+}
+
+/**
+ * The same pay and household in every city, most left over first. Uses typical costs
+ * only: costs the visitor entered are for one city and would mislead in the others.
+ */
+export function compareCities(raw) {
+  const cities = [];
+  for (const place of Object.keys(PLACES)) {
+    const b = monthlyBudget({ ...raw, place, costs: {} });
+    if (b.status !== 'estimated') return b;
+    cities.push({ place, city: PLACES[place].name, takeHome: b.takeHome, rent: b.lines[0].amount, otherCosts: cents(b.total - b.lines[0].amount), left: b.left, missing: b.missing });
+  }
+  return { status: 'estimated', cities: cities.sort((a, b) => b.left - a.left) };
 }
 
 /** The lowest base pay, to the next $100, that covers `monthlyNeed` after tax. */
