@@ -4,7 +4,8 @@ Two linked open agentic websites for the
 [Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com/).
 Together they answer one question: **can I live on this job offer?**
 
-> Status: in development. Neither site is published yet.
+> Status: in development. The paycheck calculator works and is tested; neither site
+> is published yet.
 
 | Site | What it will do |
 | --- | --- |
@@ -14,7 +15,8 @@ Together they answer one question: **can I live on this job offer?**
 ## Folders
 
 - `sites/`: the two websites, each published on its own origin
-- `data/`: tax rates and rents, each with its source and date
+- `sites/living-costs/calculator/`: paycheck calculator and its 2026 and 2027 tax figures
+- `data/`: rents, each with its source and date
 - `tests/`: automated tests
 
 ## Principles
@@ -23,6 +25,10 @@ Together they answer one question: **can I live on this job offer?**
 - Every rate shows its source and date.
 - Anything that could not be checked says "not checked" or "not estimated".
 - Results are estimates, not tax, legal or immigration advice.
+
+## Tests
+
+Node 22 or later, nothing to install: `npm test`
 
 ## Licence
 
