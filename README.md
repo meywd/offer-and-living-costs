@@ -1,0 +1,25 @@
+# Offer Check and Living Costs
+
+Two linked open agentic websites for the
+[Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com/).
+Together they answer one question: **can I live on this job offer?**
+
+> Status: in development. Neither site is published yet.
+
+| Site | What it will do |
+| --- | --- |
+| **Offer Check** (`sites/offer-check`) | Reviews a US job offer. After the visitor agrees, it asks Wage Floor about the pay, Counterparty Check about the employer's public records, and Living Costs about the monthly budget. |
+| **Living Costs** (`sites/living-costs`) | Estimates take-home pay and a monthly budget: paycheck calculator, deductions, federal tax brackets, 2026 and 2027 tax changes, and rent. |
+
+## Folders
+
+- `sites/`: the two websites, each published on its own origin
+- `data/`: tax rates and rents, each with its source and date
+- `tests/`: automated tests
+
+## Principles
+
+- Ordinary tested code does the calculations. The AI only explains them.
+- Every rate shows its source and date.
+- Anything that could not be checked says "not checked" or "not estimated".
+- Results are estimates, not tax, legal or immigration advice.
