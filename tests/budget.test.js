@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { compareCities, livingCostEstimate, monthlyBudget, payNeeded, rentEstimate, COSTS } from '../sites/living-costs/calculator/budget.js';
+import { compareCities, eatingOutGuide, livingCostEstimate, monthlyBudget, payNeeded, rentEstimate, COSTS } from '../sites/living-costs/calculator/budget.js';
 import { calculatePaycheck } from '../sites/living-costs/calculator/paycheck.js';
 import { PLACES } from '../sites/living-costs/calculator/tax-data.js';
 
@@ -12,17 +12,28 @@ test('fills in rent and typical costs, and labels them', () => {
   const b = monthlyBudget(austin);
   assert.equal(line(b, 'rent').amount, 1530);
   assert.equal(line(b, 'rent').basis, 'official estimate');
-  assert.equal(line(b, 'food').amount, 346.58); // 4159 / 12
-  assert.equal(line(b, 'food').basis, 'typical cost');
+  assert.equal(line(b, 'groceries').amount, 346.58); // 4159 / 12
+  assert.equal(line(b, 'groceries').basis, 'typical cost');
   // 6328.58 - 1530 - (4159 + 3075 + 8465 + 1479 + 2583 + 4067) / 12 = 2812.91
   assert.ok(Math.abs(b.left - 2812.91) < 0.05, String(b.left));
-  assert.deepEqual(b.missing, []);
+  assert.deepEqual(b.missing, ['Eating out']);
   assert.equal(line(b, 'extra').amount, null);
 });
 
+test('eating out is shown as a guide, never added unless entered', () => {
+  const without = monthlyBudget(austin);
+  assert.equal(line(without, 'eatingOut').amount, null);
+  assert.equal(without.eatingOutGuide.monthly, 290); // 3483 / 12, the South
+  assert.match(without.eatingOutGuide.note, /South/);
+  assert.equal(eatingOutGuide('seattle').monthly, 503); // 6041 / 12
+  const withIt = monthlyBudget({ ...austin, costs: { eatingOut: 200 } });
+  assert.ok(Math.abs(without.left - withIt.left - 200) < 0.01);
+  assert.deepEqual(withIt.missing, []);
+});
+
 test('entered costs win, and zero counts as entered', () => {
-  const b = monthlyBudget({ ...austin, costs: { rent: 2100, food: 500, transport: 0, phone: '' } });
-  assert.deepEqual(['rent', 'food', 'transport'].map((k) => line(b, k).amount), [2100, 500, 0]);
+  const b = monthlyBudget({ ...austin, costs: { rent: 2100, groceries: 500, transport: 0, phone: '' } });
+  assert.deepEqual(['rent', 'groceries', 'transport'].map((k) => line(b, k).amount), [2100, 500, 0]);
   assert.equal(line(b, 'transport').basis, 'entered');
   assert.equal(line(b, 'phone').basis, 'typical cost');
 });
@@ -59,8 +70,8 @@ test('childcare is counted only when every adult works', () => {
 
 test('more than 3 children gets no made-up costs', () => {
   const b = monthlyBudget({ ...austin, children: 4 });
-  assert.equal(line(b, 'food').amount, null);
-  assert.ok(b.missing.includes(COSTS.food) && b.missing.includes(COSTS.childcare));
+  assert.equal(line(b, 'groceries').amount, null);
+  assert.ok(b.missing.includes(COSTS.groceries) && b.missing.includes(COSTS.childcare));
   assert.ok(b.notes.some((n) => /more than 3 children/.test(n)));
 });
 

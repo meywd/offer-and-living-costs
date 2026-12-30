@@ -3,11 +3,12 @@
 import { calculatePaycheck, MAX_PAY } from './paycheck.js';
 import { PLACES } from './tax-data.js';
 import { RENTS, RENT_NOTE, RENT_SOURCE } from './rents.js';
-import { LIVING_COSTS, LIVING_COST_NOTE, LIVING_COST_SOURCE } from './living-costs.js';
+import { EATING_OUT_GUIDE, EATING_OUT_SOURCE, LIVING_COSTS, LIVING_COST_NOTE, LIVING_COST_SOURCE } from './living-costs.js';
 
 export const COSTS = {
   rent: 'Rent and basic utilities',
-  food: 'Food',
+  groceries: 'Groceries',
+  eatingOut: 'Eating out',
   childcare: 'Childcare',
   medical: 'Health insurance and medical',
   transport: 'Transport',
@@ -69,6 +70,13 @@ export function livingCostEstimate(place, household = 'one', children = 0) {
   return { place, county: data.county, household, children, monthly, note: LIVING_COST_NOTE, source: { ...LIVING_COST_SOURCE, url: data.url } };
 }
 
+/** Average spending on eating out near a city: a guide to show beside the empty box, not a cost we add. */
+export function eatingOutGuide(place) {
+  if (!Object.hasOwn(EATING_OUT_GUIDE, place)) throw new RangeError(`place must be one of: ${Object.keys(EATING_OUT_GUIDE).join(', ')}.`);
+  const { area, yearly, people, url } = EATING_OUT_GUIDE[place];
+  return { place, area, monthly: Math.round(yearly / 12), people, note: `Average for a household of about ${people} people in ${area}, at all income levels.`, source: { name: EATING_OUT_SOURCE, url } };
+}
+
 /**
  * What is left each month. Costs the visitor enters win; the rest are typical costs for
  * the city and household, labelled as estimates.
@@ -100,11 +108,12 @@ export function monthlyBudget(raw) {
     status: 'estimated', pay, household, lines, total,
     takeHome: pay.monthlyTakeHome,
     left: cents(pay.monthlyTakeHome - total),
-    // "Anything else" is optional, so it is never reported as missing.
+    // Always show these beside the amount left. "Anything else" is optional, so it is never reported as missing.
     missing: lines.filter((l) => l.amount === null && l.key !== 'extra').map((l) => l.label),
     rentShareOfTakeHome: pay.monthlyTakeHome > 0 ? rent / pay.monthlyTakeHome : null,
     rentEstimate: rentGuide,
     livingCostEstimate: typical,
+    eatingOutGuide: eatingOutGuide(raw.place),
     notes,
   };
 }

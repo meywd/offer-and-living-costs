@@ -16,7 +16,7 @@ export const LIVING_COST_SOURCE = {
   checkedOn: '2026-12-29',
 };
 
-export const LIVING_COST_NOTE = 'These are modest costs in December 2025 prices, without savings, debt payments or holidays. Your own costs may be higher.';
+export const LIVING_COST_NOTE = 'These are modest costs in December 2025 prices, for people who cook at home. Eating out, savings, debt payments and holidays are not included. Your own costs may be higher.';
 
 // Lists are for 0, 1, 2 and 3 children. `one` is one adult, `two` is two adults.
 // Childcare is for homes where every adult works; MIT counts $0 when one adult is at home.
@@ -25,11 +25,11 @@ export const LIVING_COSTS = {
     county: 'Travis County, Texas', url: 'https://livingwage.mit.edu/counties/48453',
     childcare: [0, 12786, 25274, 34455],
     one: {
-      food: [4159, 6102, 9142, 12168], medical: [3075, 8955, 9103, 9264], transport: [8465, 9796, 12340, 14199],
+      groceries: [4159, 6102, 9142, 12168], medical: [3075, 8955, 9103, 9264], transport: [8465, 9796, 12340, 14199],
       phone: [1479, 1479, 1479, 1479], leisure: [2583, 4360, 5749, 6547], household: [4067, 7395, 8083, 8801],
     },
     two: {
-      food: [7626, 9464, 12173, 14852], medical: [7350, 9882, 10182, 10518], transport: [9796, 12340, 14199, 15896],
+      groceries: [7626, 9464, 12173, 14852], medical: [7350, 9882, 10182, 10518], transport: [9796, 12340, 14199, 15896],
       phone: [2053, 2053, 2053, 2053], leisure: [4360, 5749, 6547, 7330], household: [7395, 8279, 8801, 9854],
     },
   },
@@ -37,11 +37,11 @@ export const LIVING_COSTS = {
     county: 'King County, Washington', url: 'https://livingwage.mit.edu/counties/53033',
     childcare: [0, 23284, 46569, 60031],
     one: {
-      food: [5234, 7679, 11505, 15312], medical: [3032, 9477, 9629, 9795], transport: [8441, 9769, 12306, 14159],
+      groceries: [5234, 7679, 11505, 15312], medical: [3032, 9477, 9629, 9795], transport: [8441, 9769, 12306, 14159],
       phone: [2397, 2397, 2397, 2397], leisure: [3876, 6543, 8629, 9827], household: [4992, 9077, 9923, 10804],
     },
     two: {
-      food: [9596, 11910, 15319, 18691], medical: [6684, 10434, 10743, 11090], transport: [9769, 12306, 14159, 15852],
+      groceries: [9596, 11910, 15319, 18691], medical: [6684, 10434, 10743, 11090], transport: [9769, 12306, 14159, 15852],
       phone: [3020, 3020, 3020, 3020], leisure: [6543, 8629, 9827, 11002], household: [9077, 10163, 10804, 12096],
     },
   },
@@ -49,11 +49,11 @@ export const LIVING_COSTS = {
     county: 'Wake County, North Carolina', url: 'https://livingwage.mit.edu/counties/37183',
     childcare: [0, 15007, 26278, 30913],
     one: {
-      food: [4744, 6959, 10426, 13877], medical: [3354, 9988, 10136, 10297], transport: [8986, 10399, 13099, 15073],
+      groceries: [4744, 6959, 10426, 13877], medical: [3354, 9988, 10136, 10297], transport: [8986, 10399, 13099, 15073],
       phone: [1650, 1650, 1650, 1650], leisure: [2583, 4360, 5749, 6547], household: [4067, 7395, 8083, 8801],
     },
     two: {
-      food: [8697, 10793, 13883, 16938], medical: [8034, 10915, 11215, 11551], transport: [10399, 13099, 15073, 16875],
+      groceries: [8697, 10793, 13883, 16938], medical: [8034, 10915, 11215, 11551], transport: [10399, 13099, 15073, 16875],
       phone: [2223, 2223, 2223, 2223], leisure: [4360, 5749, 6547, 7330], household: [7395, 8279, 8801, 9854],
     },
   },
@@ -61,11 +61,11 @@ export const LIVING_COSTS = {
     county: 'Denver County, Colorado', url: 'https://livingwage.mit.edu/counties/08031',
     childcare: [0, 22370, 42207, 49664],
     one: {
-      food: [4779, 7010, 10503, 13979], medical: [3199, 8272, 8424, 8590], transport: [7116, 8235, 10373, 11936],
+      groceries: [4779, 7010, 10503, 13979], medical: [3199, 8272, 8424, 8590], transport: [7116, 8235, 10373, 11936],
       phone: [2281, 2281, 2281, 2281], leisure: [3876, 6543, 8629, 9827], household: [4992, 9077, 9923, 10804],
     },
     two: {
-      food: [8761, 10873, 13985, 17063], medical: [6731, 9229, 9538, 9885], transport: [8235, 10373, 11936, 13363],
+      groceries: [8761, 10873, 13985, 17063], medical: [6731, 9229, 9538, 9885], transport: [8235, 10373, 11936, 13363],
       phone: [2904, 2904, 2904, 2904], leisure: [6543, 8629, 9827, 11002], household: [9077, 10163, 10804, 12096],
     },
   },
@@ -73,12 +73,26 @@ export const LIVING_COSTS = {
     county: 'New York County (Manhattan), New York', url: 'https://livingwage.mit.edu/counties/36061',
     childcare: [0, 16551, 32026, 42512],
     one: {
-      food: [7116, 10438, 15640, 20815], medical: [4695, 11168, 11357, 11564], transport: [4710, 5451, 6866, 7901],
+      groceries: [7116, 10438, 15640, 20815], medical: [4695, 11168, 11357, 11564], transport: [4710, 5451, 6866, 7901],
       phone: [1627, 1627, 1627, 1627], leisure: [3456, 5834, 7694, 8762], household: [4715, 8573, 9371, 10204],
     },
     two: {
-      food: [13045, 16190, 20824, 25407], medical: [10176, 12357, 12742, 13173], transport: [5451, 6866, 7901, 8845],
+      groceries: [13045, 16190, 20824, 25407], medical: [10176, 12357, 12742, 13173], transport: [5451, 6866, 7901, 8845],
       phone: [2203, 2203, 2203, 2203], leisure: [5834, 7694, 8762, 9810], household: [8573, 9598, 10204, 11424],
     },
   },
 };
+
+// Guide only, never added to a budget: average spending on "food away from home" per
+// household, dollars per YEAR, all incomes, 2023-2024. Read from the BLS workbooks on
+// 2026-12-29. BLS publishes no figure for Austin or Raleigh, so they show the South.
+const BLS = 'https://www.bls.gov/cex/tables/geographic/mean/cu-msa-';
+const south = { area: 'the South (no city figure is published)', yearly: 3483, people: 2.4, url: `${BLS}south-2-year-average-2023-2024.xlsx` };
+export const EATING_OUT_GUIDE = {
+  austin: south,
+  seattle: { area: 'the Seattle area', yearly: 6041, people: 2.4, url: `${BLS}west-2-year-average-2023-2024.xlsx` },
+  raleigh: south,
+  denver: { area: 'the Denver area', yearly: 4903, people: 2.5, url: `${BLS}west-2-year-average-2023-2024.xlsx` },
+  newyork: { area: 'the New York area', yearly: 4679, people: 2.5, url: `${BLS}northeast-2-year-average-2023-2024.xlsx` },
+};
+export const EATING_OUT_SOURCE = 'US Bureau of Labor Statistics, Consumer Expenditure Surveys, 2023-2024';

@@ -10,7 +10,7 @@ Together they answer one question: **can I live on this job offer?**
 | Site | What it will do |
 | --- | --- |
 | **Offer Check** (`sites/offer-check`) | Reviews a US job offer. After the visitor agrees, it asks Wage Floor about the pay, Counterparty Check about the employer's public records, and Living Costs about the monthly budget. |
-| **Living Costs** (`sites/living-costs`) | Estimates take-home pay and a monthly budget: paycheck calculator, deductions, federal tax brackets, 2026 and 2027 tax changes, rent, typical living costs, and a five-city comparison. |
+| **Living Costs** (`sites/living-costs`) | Estimates take-home pay and a monthly budget: paycheck calculator, deductions, federal tax brackets, 2026 and 2027 tax changes, rent, typical living costs, and a five-city comparison. After the visitor agrees, it will ask [Ask the House](https://ask-the-house.vercel.app/) about noise, air, heat, flooding and night-time safety at an address. |
 
 ## Folders
 
@@ -40,6 +40,9 @@ Typical living costs: living wage data sourced from the Living Wage Institute vi
 https://livingwage.mit.edu, accessed on 2026-12-29. **These figures (`living-costs.js`) are
 not covered by this repository's licence.** MIT allows up to 10 locations with credit; for
 more, ask the Living Wage Institute.
+
+The eating-out guide is from the US Bureau of Labor Statistics Consumer Expenditure Surveys,
+2023-2024.
 
 ## Licence
 
