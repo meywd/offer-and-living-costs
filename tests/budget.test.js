@@ -82,9 +82,14 @@ test('warns when health insurance would be counted twice', () => {
 });
 
 test('compares all five cities, most left over first', () => {
-  const { cities } = compareCities({ ...austin, costs: { rent: 9000 } });
+  const { cities } = compareCities(austin);
   assert.deepEqual(cities.map((c) => c.place), ['austin', 'raleigh', 'denver', 'seattle', 'newyork']);
   assert.deepEqual(cities.map((c) => Math.round(c.left)), [2813, 2414, 1968, 1704, 699]);
+  const mine = compareCities({ ...austin, costs: { rent: 2000, eatingOut: 300 } }).cities;
+  const get = (list, place) => list.find((c) => c.place === place);
+  assert.equal(get(mine, 'austin').amounts.rent, 2000);
+  assert.equal(get(mine, 'seattle').amounts.rent, 2180); // my Austin rent does not follow me
+  assert.ok(Math.abs(get(cities, 'seattle').left - get(mine, 'seattle').left - 300) < 0.01); // eating out does
   assert.equal(compareCities({ ...austin, nonresident: true }).status, 'not_estimated');
 });
 

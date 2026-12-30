@@ -4,8 +4,8 @@ Two linked open agentic websites for the
 [Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com/).
 Together they answer one question: **can I live on this job offer?**
 
-> Status: in development. The paycheck calculator works and is tested; neither site
-> is published yet.
+> Status: in development. The Living Costs page works. Its assistant and the Offer Check
+> site are next. Neither site is published yet.
 
 | Site | What it will do |
 | --- | --- |
@@ -17,6 +17,7 @@ Together they answer one question: **can I live on this job offer?**
 - `sites/`: the two websites, each published on its own origin
 - `sites/living-costs/calculator/`: paycheck and budget calculators, with 2026 and 2027
   taxes, 2027 rents and typical living costs, each with its source
+- `sites/living-costs/page-state.js`: the page's rules, shared by the form and the assistant
 - `tests/`: automated tests
 
 ## Principles
@@ -43,6 +44,11 @@ more, ask the Living Wage Institute.
 
 The eating-out guide is from the US Bureau of Labor Statistics Consumer Expenditure Surveys,
 2023-2024.
+
+## Design credits
+
+The Living Costs look started from a design made with Juice. Fonts: Tinos, Roboto and Roboto
+Mono, under the SIL Open Font License (`sites/living-costs/fonts/OFL.txt`).
 
 ## Licence
 

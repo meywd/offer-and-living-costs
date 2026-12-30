@@ -118,16 +118,22 @@ export function monthlyBudget(raw) {
   };
 }
 
+/** Costs that follow the person, not the city. They are carried to every city compared. */
+export const PERSONAL_COSTS = ['eatingOut', 'extra'];
+export const personalCosts = (costs = {}) => Object.fromEntries(Object.entries(costs).filter(([key]) => PERSONAL_COSTS.includes(key)));
+
 /**
- * The same pay and household in every city, most left over first. Uses typical costs
- * only: costs the visitor entered are for one city and would mislead in the others.
+ * The same pay and household in every city, most left over first. The visitor's own
+ * numbers are used for `raw.place`. Other cities use typical costs, plus the visitor's
+ * eating out and "anything else".
  */
 export function compareCities(raw) {
   const cities = [];
   for (const place of Object.keys(PLACES)) {
-    const b = monthlyBudget({ ...raw, place, costs: {} });
+    const b = monthlyBudget({ ...raw, place, costs: place === raw.place ? raw.costs : personalCosts(raw.costs) });
     if (b.status !== 'estimated') return b;
-    cities.push({ place, city: PLACES[place].name, takeHome: b.takeHome, rent: b.lines[0].amount, otherCosts: cents(b.total - b.lines[0].amount), left: b.left, missing: b.missing });
+    const amounts = Object.fromEntries(b.lines.map((l) => [l.key, l.amount]));
+    cities.push({ place, city: PLACES[place].name, takeHome: b.takeHome, rent: amounts.rent, otherCosts: cents(b.total - amounts.rent), total: b.total, left: b.left, amounts, missing: b.missing });
   }
   return { status: 'estimated', cities: cities.sort((a, b) => b.left - a.left) };
 }

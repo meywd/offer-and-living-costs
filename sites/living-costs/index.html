@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Living Costs: Can I live on this job offer?</title>
+<meta name="description" content="See what a US job offer leaves you each month after tax, rent and everyday costs, and compare offers in different cities.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/tinos.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="script.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to the page</a>
+<header class="topbar">
+  <a href="#main" class="wordmark">Living Costs</a>
+  <nav class="nav-links" aria-label="On this page">
+    <a href="#offers" class="nav-link">Offers</a>
+    <a href="#cities" class="nav-link">Cities</a>
+    <a href="#costs" class="nav-link">Costs</a>
+    <a href="#paycheck" class="nav-link">Paycheck</a>
+  </nav>
+</header>
+
+<main class="container" id="main">
+  <div class="hero-wrap"><h1 class="headline">Can I live on this job offer?</h1></div>
+  <noscript><p class="notice">This page needs JavaScript to do the calculations.</p></noscript>
+
+  <form class="offer-form" id="offer-form">
+    <div class="form-row"><label for="base">Yearly pay, before tax</label><div class="field-wrap"><span class="field-prefix" aria-hidden="true">$</span><input id="base" class="mono-input" inputmode="decimal" autocomplete="off" aria-describedby="form-error"></div></div>
+    <div class="form-row"><label for="place">City</label><div class="field-wrap"><select id="place"></select></div></div>
+    <div class="form-row"><label for="household">Who is in your home?</label><div class="field-wrap"><select id="household"></select></div></div>
+    <div class="form-row"><label for="children">Children</label><div class="field-wrap"><select id="children"></select></div></div>
+    <div class="form-row"><label for="bedrooms">Bedrooms</label><div class="field-wrap"><select id="bedrooms"></select></div></div>
+  </form>
+  <details class="more" id="about-you">
+    <summary>More about you (can change your tax)</summary>
+    <div class="offer-form">
+      <div class="form-row"><label for="filing">How you file taxes</label><div><div class="field-wrap"><select id="filing" aria-describedby="filing-used"></select></div><p class="hint" id="filing-used"></p></div></div>
+      <div class="form-row"><label for="age">Your age at the end of the year</label><div><div class="field-wrap"><input id="age" inputmode="numeric" autocomplete="off" aria-describedby="age-hint"></div><p class="hint" id="age-hint">Only matters from age 50, when you can save more in a 401(k).</p></div></div>
+      <label class="check"><input type="checkbox" id="nonresident"><span>This is my first year living in the US, or I file taxes as a nonresident</span></label>
+      <label class="check"><input type="checkbox" id="temporaryVisa"><span>I'll work on a temporary visa, such as an H-1B<span class="hint">Some states don't charge temporary visa workers every payroll tax.</span></span></label>
+    </div>
+  </details>
+  <p class="field-error" id="form-error" role="alert"></p>
+
+  <section class="answer-band" aria-label="Your answer">
+    <p class="answer-sentence" id="answer" aria-live="polite"></p>
+    <p class="answer-missing" id="answer-missing"></p>
+    <div id="answer-detail">
+      <p class="answer-sub" id="answer-sub"></p>
+      <div class="bar-track" id="answer-bar" aria-hidden="true"></div>
+      <ul class="legend-items" id="answer-legend"></ul>
+    </div>
+  </section>
+
+  <section class="section" id="offers">
+    <h2 class="section-title">Compare job offers</h2>
+    <p class="section-sub">Add offers in other cities, with any help they give you to move. You can add your current job too.</p>
+    <div class="offer-cards" id="offer-cards"></div>
+    <button type="button" class="btn-green" id="add-offer">Add another offer</button>
+    <p class="field-error" id="offers-error" role="alert"></p>
+    <div id="offers-result"></div>
+  </section>
+
+  <section class="section" id="cities">
+    <h2 class="section-title">The same pay in five cities</h2>
+    <p class="section-sub" id="cities-sub"></p>
+    <ul class="legend-items" id="cities-legend"></ul>
+    <ol class="city-list" id="city-list"></ol>
+    <details class="more"><summary>See all the numbers</summary><div class="table-wrap" id="cities-table" tabindex="0" role="region" aria-label="Costs in five cities"></div></details>
+  </section>
+
+  <section class="section" id="costs">
+    <h2 class="section-title">Your monthly living costs</h2>
+    <p class="section-sub">We filled these in with typical costs. Change any of them to match your life.</p>
+    <p class="field-error" id="costs-error" role="alert"></p>
+    <div class="ledger" id="ledger"></div>
+    <ul class="notes" id="cost-notes"></ul>
+  </section>
+
+  <section class="section" id="paycheck">
+    <h2 class="section-title">How we got your take-home pay</h2>
+    <div class="year-switch-row" role="group" aria-label="Tax year"><button type="button" class="year-chip" data-year="2026">2026 taxes</button><button type="button" class="year-chip" data-year="2027">2027 taxes</button><span class="year-note" id="year-note"></span></div>
+    <details class="more"><summary>What changed from 2026 to 2027?</summary><div class="table-wrap" id="years-table" tabindex="0" role="region" aria-label="Tax changes from 2026 to 2027"></div></details>
+
+    <div class="paycheck-grid">
+      <div>
+        <div class="pay-field"><label for="frequency">How often you're paid</label><div class="field-wrap"><select id="frequency"></select></div></div>
+        <h3 class="pay-heading">Taken out before you're paid</h3>
+        <p class="hint">Amounts for each paycheck.</p>
+        <div class="pay-rows" id="deductions"></div>
+        <details class="more"><summary>More deductions</summary><div class="pay-rows" id="more-deductions"></div><label class="check"><input type="checkbox" id="familyHsa"><span>My health savings account covers my family</span></label></details>
+        <p class="field-error" id="deductions-error" role="alert"></p>
+        <p class="hint" id="deduction-effect"></p>
+      </div>
+      <div>
+        <h3 class="pay-heading" id="pay-title"></h3>
+        <div class="pay-rows" id="pay-lines"></div>
+      </div>
+    </div>
+
+    <div class="brackets-wrap">
+      <h3 class="pay-heading">Your federal tax brackets</h3>
+      <div class="brackets" id="brackets" aria-hidden="true"></div>
+      <p class="brackets-explain" id="brackets-explain"></p>
+    </div>
+    <ul class="notes" id="pay-notes"></ul>
+  </section>
+
+  <footer class="footer-card">
+    <p class="footer-brand">Living Costs</p>
+    <p class="footer-tag">Estimates, not tax, legal or financial advice. What you type stays in this browser tab and is gone when you close it.</p>
+    <h2 class="sources-title">Where the numbers come from</h2>
+    <ul class="sources-list" id="sources"></ul>
+    <p class="hint">Fonts: Tinos, Roboto and Roboto Mono (SIL Open Font License). <a href="https://github.com/meywd/offer-and-living-costs">Source code</a></p>
+  </footer>
+</main>
+</body>
+</html>
