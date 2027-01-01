@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "offer_check",
+      "front_man": "offer_check_guide",
+      "aliases": [
+        "offer_check",
+        "offer_check_guide"
+      ],
+      "url": "offer_check"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

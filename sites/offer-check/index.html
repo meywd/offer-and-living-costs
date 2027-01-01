@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Offer Check: Should I take this job offer?</title>
+<meta name="description" content="Check a US job offer before you say yes: what the letter leaves out, whether the pay is fair, what is on record about the employer, and what you keep each month.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/tinos.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<link rel="agent-manifest" href="agent-manifest.json">
+<script type="module" src="script.js"></script>
+<script type="module" src="assistant.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to the page</a>
+<header class="topbar">
+  <a href="#main" class="wordmark">Offer Check</a>
+  <nav class="nav-links" aria-label="On this page">
+    <a href="#checks" class="nav-link">Checks</a>
+    <a href="#letter-result" class="nav-link">Letter</a>
+    <a href="#assistant" class="nav-link">Ask</a>
+  </nav>
+</header>
+
+<main class="container" id="main">
+  <h1 class="headline">Should I take this job offer?</h1>
+  <p class="lead">Paste your US offer letter. We'll show what it leaves out, then ask three other sites about the pay, the employer and what you'd keep.</p>
+  <noscript><p class="notice">This page needs JavaScript to check an offer.</p></noscript>
+
+  <div class="offer-grid">
+    <section aria-labelledby="letter-title">
+      <h2 class="step" id="letter-title">1. Paste the letter</h2>
+      <label class="visually-hidden" for="letter">Offer letter text</label>
+      <textarea id="letter" maxlength="20000" aria-describedby="letter-hint letter-error" placeholder="Paste the text of your offer letter here"></textarea>
+      <p class="hint" id="letter-hint">This page reads the letter itself, without AI, and doesn't send it anywhere. The assistant can only read it if you ask it to.</p>
+      <div class="button-row"><button type="button" class="btn-green" id="read-letter">Read my letter</button><button type="button" class="btn-quiet" id="try-example">Try a made-up letter</button></div>
+      <p class="field-error" id="letter-error" role="alert"></p>
+    </section>
+
+    <section aria-labelledby="offer-title">
+      <h2 class="step" id="offer-title">2. Check the details</h2>
+      <form class="fields" id="offer-form">
+        <div class="field wide"><label for="employer">Employer</label><input id="employer" maxlength="120" autocomplete="off"></div>
+        <div class="field wide"><label for="jobTitle">Job title</label><input id="jobTitle" maxlength="80" autocomplete="off"></div>
+        <div class="field"><label for="pay">Yearly pay, before tax ($)</label><input id="pay" inputmode="decimal" autocomplete="off"></div>
+        <div class="field"><label for="city">City</label><select id="city"></select></div>
+        <div class="field"><label for="household">Who is in your home?</label><select id="household"></select></div>
+        <div class="field"><label for="children">Children</label><select id="children"></select></div>
+        <details class="more wide"><summary>Bonuses and moving money</summary><div class="fields">
+          <div class="field"><label for="bonus">Yearly bonus ($)</label><input id="bonus" inputmode="decimal" autocomplete="off"></div>
+          <div class="field"><label for="signOn">Sign-on bonus ($)</label><input id="signOn" inputmode="decimal" autocomplete="off"></div>
+          <div class="field"><label for="relocation">Moving money ($)</label><input id="relocation" inputmode="decimal" autocomplete="off"></div>
+        </div></details>
+      </form>
+      <p class="field-error" id="form-error" role="alert"></p>
+      <p class="hint" id="letter-note"></p>
+    </section>
+  </div>
+
+  <section class="section" id="checks" aria-labelledby="checks-title">
+    <h2 class="section-title" id="checks-title">3. Ask three other sites</h2>
+    <p class="section-sub">Wage Floor and Counterparty Check are run by other teams. Living Costs is our own. You'll see exactly what would be sent before anything is. You don't need an AI key.</p>
+    <button type="button" class="btn-green" id="check-all">Check all three</button>
+    <p class="field-error" id="checks-error" role="alert"></p>
+    <div class="check-grid" id="check-grid"></div>
+  </section>
+
+  <section class="section" id="letter-result" aria-labelledby="letter-result-title" hidden>
+    <h2 class="section-title" id="letter-result-title">What your letter leaves out</h2>
+    <p class="section-sub" id="letter-summary"></p>
+    <div id="letter-missing"></div>
+    <details class="more" open><summary id="found-summary"></summary><dl class="found" id="letter-found"></dl></details>
+    <p class="hint">We look for common words, so check the letter yourself too. This isn't legal advice.</p>
+  </section>
+
+  <section class="section" id="assistant" aria-labelledby="assistant-heading" data-greeting="Ask me about your offer, such as “Is this pay fair?” or “What should I ask before I sign?”. I can ask Wage Floor, Counterparty Check and Living Costs, after you agree each time.">
+    <h2 class="section-title" id="assistant-heading">Ask about your offer</h2>
+    <p class="section-sub">The assistant can fill in the offer, explain the letter, and ask the other sites' assistants for you, after you agree each time.</p>
+    <p class="hint">Your messages, this page's details and, if you ask about it, your letter go to the AI provider you choose.</p>
+    <p class="assistant-status" id="assistant-status" role="status">Loading the assistant. If this message stays, it could not load; you can still use the page.</p>
+    <div id="agent-app">
+      <div data-ns-slot="header"></div>
+      <div class="assistant-panels"><div data-ns-slot="chat"></div><div data-ns-slot="agents"></div></div>
+      <div data-ns-slot="settings"></div>
+    </div>
+  </section>
+
+  <footer class="footer-card">
+    <p class="wordmark">Offer Check</p>
+    <p>Information to help you ask better questions. It isn't legal, tax, immigration or financial advice, and it never tells you whether an employer is honest.</p>
+    <p class="hint">What you type stays in this browser tab unless you use the assistant or ask another site. Fonts: Tinos, Roboto and Roboto Mono (SIL Open Font License). <a href="https://github.com/meywd/offer-and-living-costs">Source code</a></p>
+  </footer>
+</main>
+</body>
+</html>

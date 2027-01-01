@@ -8,16 +8,20 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/tinos.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
+<link rel="agent-manifest" href="agent-manifest.json">
 <script type="module" src="script.js"></script>
+<script type="module" src="assistant.js"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to the page</a>
 <header class="topbar">
   <a href="#main" class="wordmark">Living Costs</a>
   <nav class="nav-links" aria-label="On this page">
+    <a href="#assistant" class="nav-link">Ask</a>
     <a href="#offers" class="nav-link">Offers</a>
     <a href="#cities" class="nav-link">Cities</a>
     <a href="#costs" class="nav-link">Costs</a>
+    <a href="#address" class="nav-link">Address</a>
     <a href="#paycheck" class="nav-link">Paycheck</a>
   </nav>
 </header>
@@ -54,6 +58,18 @@
     </div>
   </section>
 
+  <section class="section" id="assistant" aria-labelledby="assistant-heading" data-greeting="Tell me about your offer, such as “$120,000 in Seattle, two of us, one child”. I can fill in the page, compare offers, and ask other sites for you after you agree.">
+    <h2 class="section-title" id="assistant-heading">Ask about your offer</h2>
+    <p class="section-sub">Describe your offer in your own words. The assistant fills in this page, compares offers and explains the numbers. It can also ask Ask the House about an address, after you agree.</p>
+    <p class="hint">Your messages and this page's numbers go to the AI provider you choose. The calculations are done by this page, not by the AI.</p>
+    <p class="assistant-status" id="assistant-status" role="status">Loading the assistant. If this message stays, it could not load; you can still use the page.</p>
+    <div id="agent-app">
+      <div data-ns-slot="header"></div>
+      <div class="assistant-panels"><div data-ns-slot="chat"></div><div data-ns-slot="agents"></div></div>
+      <div data-ns-slot="settings"></div>
+    </div>
+  </section>
+
   <section class="section" id="offers">
     <h2 class="section-title">Compare job offers</h2>
     <p class="section-sub">Add offers in other cities, with any help they give you to move. You can add your current job too.</p>
@@ -77,6 +93,17 @@
     <p class="field-error" id="costs-error" role="alert"></p>
     <div class="ledger" id="ledger"></div>
     <ul class="notes" id="cost-notes"></ul>
+  </section>
+
+  <section class="section" id="address">
+    <h2 class="section-title">Check an address before you rent</h2>
+    <p class="section-sub">Found a home? We can ask another site, <a href="https://ask-the-house.vercel.app/">Ask the House</a>, about noise, air, flooding, heat and the area at night. You don't need an AI key.</p>
+    <form class="address-form" id="address-form">
+      <label for="address-input">Street and city</label>
+      <div class="address-row"><div class="field-wrap"><input id="address-input" autocomplete="off" maxlength="200" placeholder="600 Congress Avenue, Austin" aria-describedby="address-status"></div><button class="btn-green" id="address-go">Check this address</button></div>
+    </form>
+    <p class="address-status" id="address-status" role="status"></p>
+    <div id="address-result"></div>
   </section>
 
   <section class="section" id="paycheck">
@@ -110,7 +137,7 @@
 
   <footer class="footer-card">
     <p class="footer-brand">Living Costs</p>
-    <p class="footer-tag">Estimates, not tax, legal or financial advice. What you type stays in this browser tab and is gone when you close it.</p>
+    <p class="footer-tag">Estimates, not tax, legal or financial advice. What you type stays in this browser tab, unless you use the assistant or ask another site. We show you what will be sent to another site first.</p>
     <h2 class="sources-title">Where the numbers come from</h2>
     <ul class="sources-list" id="sources"></ul>
     <p class="hint">Fonts: Tinos, Roboto and Roboto Mono (SIL Open Font License). <a href="https://github.com/meywd/offer-and-living-costs">Source code</a></p>

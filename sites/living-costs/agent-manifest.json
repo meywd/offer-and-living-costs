@@ -1,0 +1,89 @@
+{
+  "brand": "Living Costs",
+  "networks": [
+    {
+      "name": "living_costs",
+      "front_man": "living_costs_guide",
+      "hocon": "./living_costs.network.json",
+      "description": "See what a US job offer leaves you each month, and compare offers in five cities.",
+      "tags": [
+        "jobs",
+        "cost-of-living",
+        "take-home-pay"
+      ],
+      "sample_queries": [
+        "I was offered $120,000 in Seattle. Can I live on it with one child?",
+        "Compare it with $130,000 in New York and $15,000 to move",
+        "What would I need to earn in Denver to have as much left?",
+        "What is it like around 600 Congress Avenue, Austin?",
+        "Can you file my taxes for me?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "https://ask-the-house.vercel.app"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only the partner sites in allowed_peers, each after the visitor agrees."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "living_costs",
+    "front_man": "living_costs_guide",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#00734c"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "living_costs",
+        "front_man": "living_costs_guide",
+        "aliases": [
+          "living_costs",
+          "living_costs_guide"
+        ],
+        "url": "living_costs"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_page_state",
+      "update_settings",
+      "set_cost",
+      "set_deduction",
+      "add_offer",
+      "update_offer",
+      "remove_offer",
+      "get_take_home_pay",
+      "get_monthly_living_costs",
+      "get_monthly_budget"
+    ]
+  }
+}

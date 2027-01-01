@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "living_costs",
+      "front_man": "living_costs_guide",
+      "aliases": [
+        "living_costs",
+        "living_costs_guide"
+      ],
+      "url": "living_costs"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

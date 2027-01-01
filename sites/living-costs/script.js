@@ -3,6 +3,9 @@ import { COSTS, DEDUCTIONS, FILING, HOUSEHOLDS, MAX_OTHER_OFFERS, PageState, PAY
 import { EATING_OUT_SOURCE, LIVING_COST_SOURCE } from './calculator/living-costs.js';
 import { RELOCATION_SOURCE } from './calculator/offers.js';
 import { FEDERAL } from './calculator/tax-data.js';
+import { askConsent, PartnerVisit } from './partner-call.js';
+import { PARTNERS } from './partners.js';
+import { checkPlace, findAddress } from './address-check.js';
 
 const $ = (id) => document.getElementById(id);
 const usd = (n, digits = 0) => `${n < 0 && Math.abs(n) >= 0.5 / 10 ** digits ? '-' : ''}$${Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
@@ -48,6 +51,7 @@ export class App {
   static page = new PageState();
   static #bindings = []; // [element, how to read its value from the state]
   static #cardIds = '';
+  static #addressCheck = null;
 
   static start() {
     const { page } = App;
@@ -72,8 +76,55 @@ export class App {
     });
     App.buildLedger();
     App.buildDeductions();
+    $('address-form').addEventListener('submit', (event) => { event.preventDefault(); App.checkAddress($('address-input').value); });
     page.onChange(App.render);
     App.render();
+  }
+
+  /** What the assistant reads: the page's numbers, the last address check and partner links. */
+  static getState() {
+    return { ...App.page.getState(), addressCheck: App.#addressCheck, partners: Object.values(PARTNERS).map(({ name, page }) => ({ name, link: page })) };
+  }
+
+  /** Asks Ask the House about an address, after the visitor agrees. */
+  static async checkAddress(address) {
+    const status = $('address-status');
+    const box = $('address-result');
+    const query = address.trim();
+    if (query.length < 3) { status.textContent = 'Enter a street and city first.'; $('address-input').focus(); return; }
+    const { house } = PARTNERS;
+    if (!await askConsent([{ partner: house, why: 'It looks up the address and measures what is around it, using public map and weather services.', sends: [`The address: ${query}`] }])) {
+      status.textContent = 'Nothing was sent.';
+      return;
+    }
+    $('address-go').disabled = true;
+    box.replaceChildren();
+    const visit = new PartnerVisit(house);
+    const finish = () => { visit.close(); $('address-go').disabled = false; };
+    status.textContent = 'Looking up the address…';
+    const found = await findAddress(visit, query);
+    if (!found.ok) { status.textContent = found.reason; finish(); return; }
+    const measure = async (place) => {
+      status.textContent = 'Checking noise, night-time, flooding, air and heat…';
+      box.replaceChildren();
+      App.#addressCheck = await checkPlace(visit, place);
+      App.renderAddress();
+      finish();
+    };
+    if (found.places.length === 1) { await measure(found.places[0]); return; }
+    status.textContent = 'Which one do you mean?';
+    box.replaceChildren(h('ul', { class: 'choices' }, ...found.places.map((p) => h('li', {}, h('button', { type: 'button', class: 'choice', onclick: () => measure(p) }, p.label)))));
+    $('address-go').disabled = false;
+  }
+  static renderAddress() {
+    const { place, senses } = App.#addressCheck;
+    $('address-status').textContent = senses.every((s) => s.level === 'unknown') ? 'Ask the House could not check this address just now.' : `What Ask the House found around ${place}`;
+    $('address-result').replaceChildren(h('ul', { class: 'sense-list' }, ...senses.map((s) => h('li', { class: `sense is-${s.level}` },
+      h('h3', {}, s.label), h('p', { class: 'sense-verdict' }, s.verdict),
+      ...s.facts.map((f) => h('p', {}, f)),
+      s.ask.length ? h('p', { class: 'sense-ask' }, h('b', {}, 'Ask the landlord: '), s.ask.join(' ')) : null,
+      s.limits.length ? h('p', { class: 'hint' }, s.limits.join(' ')) : null))),
+    h('p', { class: 'hint' }, 'From ', h('a', { href: PARTNERS.house.page }, 'Ask the House'), `. Sources: ${[...new Set(senses.flatMap((s) => s.sources))].join('; ')}.`));
   }
 
   /** Connects a control to the state. A refusal shows its reason and keeps the last good answer. */

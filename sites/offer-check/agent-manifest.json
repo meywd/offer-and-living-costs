@@ -1,0 +1,86 @@
+{
+  "brand": "Offer Check",
+  "networks": [
+    {
+      "name": "offer_check",
+      "front_man": "offer_check_guide",
+      "hocon": "./offer_check.network.json",
+      "description": "Check a US job offer: the pay, the employer, the letter and what it leaves you each month.",
+      "tags": [
+        "jobs",
+        "cost-of-living",
+        "take-home-pay"
+      ],
+      "sample_queries": [
+        "Is $95,000 fair for a software developer in Austin?",
+        "What should I ask before I sign this letter?",
+        "What is on record about Intel?",
+        "Could I live on this offer with one child?",
+        "Is this company a scam?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "https://wagefloor.delvir.co",
+    "https://foxapis.com",
+    "https://us-living-costs.pages.dev"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only the partner sites in allowed_peers, each after the visitor agrees."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "offer_check",
+    "front_man": "offer_check_guide",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#3f3bb0"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "offer_check",
+        "front_man": "offer_check_guide",
+        "aliases": [
+          "offer_check",
+          "offer_check_guide"
+        ],
+        "url": "offer_check"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_offer_state",
+      "read_letter",
+      "update_offer",
+      "show_partner_answer",
+      "check_letter_text"
+    ]
+  }
+}
