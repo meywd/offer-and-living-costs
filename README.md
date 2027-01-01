@@ -4,8 +4,7 @@ Two linked open agentic websites for the
 [Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com/).
 Together they answer one question: **can I live on this job offer?**
 
-> Status: both sites work locally and pass the organiser's Stage 1 check. They are not published yet,
-> so the `pages.dev` addresses below do not open.
+**Try them:** [Offer Check](https://us-offer-check.pages.dev/) and [Living Costs](https://us-living-costs.pages.dev/)
 
 | Site | What it does |
 | --- | --- |
