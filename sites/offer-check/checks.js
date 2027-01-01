@@ -58,7 +58,7 @@ export async function checkEmployer(visit, choice) {
   const headline = !layoffs?.checked ? 'Layoff notices were not checked'
     : layoffs.found ? `Layoff notices on record, the latest from ${layoffs.records[0]?.date || 'an unknown date'}` : 'No state layoff notices found under this name';
   return {
-    status: 'checked', tone: layoffs?.checked ? (layoffs.found ? 'fair' : 'good') : 'fair', headline,
+    status: 'checked', tone: layoffs?.found ? 'fair' : null, headline, // finding nothing is not good news, so it is never green
     detail: `Public records for ${choice.name}${r.saved ? `, saved on ${text(r.capturedOn, 10)}` : ''}. Records can be missing, and finding none doesn't mean a company is sound.`,
     findings,
   };

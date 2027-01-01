@@ -62,6 +62,8 @@ test('layoff notices: found, none and not checked read differently', async () =>
   assert.match(await at('found', [{ name: 'A', date: '2026-11-16', link: 'javascript:alert(1)' }]), /2026-11-16/);
   assert.match(await at('none_under_name'), /^No state layoff/);
   assert.match(await at('not_checked'), /not checked/);
+  const none = await checkEmployer(partner({ check_chosen_company: { ok: true, findings: [{ source: 'layoffs', status: 'none_under_name', records: [] }] } }), { id: 'name:A', name: 'A' });
+  assert.equal(none.tone, null);
 });
 test('the budget check uses the real look-up', async () => {
   const r = await checkBudget({ ask: async (name, args) => LOOKUPS.find((l) => l.name === name).execute(args) }, offer);
